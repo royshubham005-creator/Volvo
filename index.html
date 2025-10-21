@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volvo Vehicle Finance Calculator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Volvo Vehicle Finance Calculator</h1>
+    <p class="subtitle">Interactive UI based on A–F terminology (GST/TCS as %, multi-vehicle support)</p>
+  </header>
+
+  <main class="container">
+    <section class="panel inputs">
+      <h2>Inputs</h2>
+
+      <div class="field-row">
+        <label for="vehicleCount"><span class="sec">General</span> Number of vehicles</label>
+        <input id="vehicleCount" type="number" min="1" step="1" value="1" />
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>A – Asset Price and Taxes</h3>
+      <div class="two-col">
+        <div class="field-row">
+          <label for="assetPrice">Asset Price per vehicle</label>
+          <input id="assetPrice" type="number" min="0" step="0.01" value="200" />
+        </div>
+        <div class="field-row">
+          <label for="gstPercent">GST %</label>
+          <input id="gstPercent" type="number" min="0" step="0.01" value="18" />
+        </div>
+        <div class="field-row">
+          <label for="tcsPercent">TCS %</label>
+          <input id="tcsPercent" type="number" min="0" step="0.01" value="1" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>B – Base for LTV (B)</h3>
+      <fieldset class="ltv-base">
+        <label><input type="radio" name="ltvBase" value="asset" checked /> Asset price (ex-tax)</label>
+        <label><input type="radio" name="ltvBase" value="invoice" /> Total invoice (incl GST + TCS)</label>
+        <label><input type="radio" name="ltvBase" value="custom" /> Custom</label>
+        <div class="field-row" id="customBaseWrap" hidden>
+          <label for="customBase">Custom B per vehicle</label>
+          <input id="customBase" type="number" min="0" step="0.01" value="200" />
+        </div>
+      </fieldset>
+
+      <div class="divider"></div>
+
+      <h3>C – Down Payment</h3>
+      <div class="field-row">
+        <label for="downPaymentPercent">Down payment % of total invoice</label>
+        <input id="downPaymentPercent" type="number" min="0" max="100" step="0.01" value="5" />
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>D – Funding Requirements and Limits</h3>
+      <div class="two-col">
+        <div class="field-row">
+          <label for="d1">D1: AMC Funding per vehicle (amount)</label>
+          <input id="d1" type="number" min="0" step="0.01" value="0" />
+        </div>
+        <div class="field-row">
+          <label for="d2">D2: CGTMSE per vehicle (amount)</label>
+          <input id="d2" type="number" min="0" step="0.01" value="0" />
+        </div>
+        <div class="field-row">
+          <label for="ltvThreshold">% LTV Threshold</label>
+          <input id="ltvThreshold" type="number" min="0" max="100" step="0.01" value="85" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="prefillBtn" type="button">Prefill Example</button>
+        <button id="resetBtn" type="button" class="secondary">Reset</button>
+      </div>
+    </section>
+
+    <section class="panel outputs">
+      <h2>Results</h2>
+
+      <div class="summary-grid">
+        <div>
+          <div class="label">Total invoice per vehicle</div>
+          <div id="invoicePerVehicle" class="value"></div>
+        </div>
+        <div>
+          <div class="label">Total invoice (all vehicles)</div>
+          <div id="invoiceTotal" class="value"></div>
+        </div>
+        <div>
+          <div class="label">Down payment (total)</div>
+          <div id="downPaymentAmt" class="value"></div>
+        </div>
+        <div>
+          <div class="label">B – Base for LTV (total)</div>
+          <div id="bTotal" class="value"></div>
+        </div>
+        <div>
+          <div class="label">DMx – Max funding at threshold</div>
+          <div id="dMax" class="value"></div>
+        </div>
+        <div>
+          <div class="label">Net loan requirement (pre-LTV)</div>
+          <div id="loanRequirement" class="value"></div>
+        </div>
+        <div>
+          <div class="label">D3 – Bank funding (capped by DMx)</div>
+          <div id="d3BankFunding" class="value"></div>
+        </div>
+        <div>
+          <div class="label">D – Total funding (D1 + D2 + D3)</div>
+          <div id="dTotalFunding" class="value"></div>
+        </div>
+        <div>
+          <div class="label">E – LTV (Actual)</div>
+          <div id="ltvActual" class="value highlight"></div>
+        </div>
+        <div>
+          <div class="label">F – Provisional Credit Grading</div>
+          <div id="creditGrade" class="value badge"></div>
+        </div>
+      </div>
+
+      <details class="breakdown" open>
+        <summary>Calculation Breakdown</summary>
+        <div class="grid-2">
+          <div>
+            <h4>Per vehicle</h4>
+            <ul class="bullets">
+              <li>Asset price: <span id="pvAsset"></span></li>
+              <li>GST % / amt: <span id="pvGst"></span></li>
+              <li>TCS % / amt: <span id="pvTcs"></span></li>
+              <li>Invoice total: <span id="pvInvoice"></span></li>
+              <li>D1 + D2: <span id="pvD12"></span></li>
+              <li>Bank funding (D3): <span id="pvD3"></span></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Totals</h4>
+            <ul class="bullets">
+              <li>Vehicles: <span id="totVehicles"></span></li>
+              <li>GST total: <span id="totGst"></span></li>
+              <li>TCS total: <span id="totTcs"></span></li>
+              <li>Additional margin needed to meet LTV: <span id="marginShortfall"></span></li>
+              <li>Headroom vs DMx: <span id="headroom"></span></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <p class="note">
+        Notes: D is computed as D1 + D2 + D3 where D3 is the bank funding
+        required after down payment, capped by DMx = (LTV% * B). GST and TCS are
+        entered as percentages and applied on the asset price per vehicle. All
+        amounts scale linearly with the number of vehicles.
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>© Volvo Finance Calculator</span>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>
