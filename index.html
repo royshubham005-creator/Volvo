@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volvo Vehicle Finance Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Volvo Vehicle Finance Calculator</h1>
+      <p class="sub">Interactive calculator for funding, LTV and tax with multi-vehicle support.</p>
+    </header>
+
+    <section class="card">
+      <div class="grid two">
+        <div>
+          <h2>Inputs</h2>
+          <div class="form">
+            <label>
+              <span>Number of vehicles</span>
+              <input id="numVehicles" type="number" min="1" step="1" value="1" />
+            </label>
+
+            <label>
+              <span>Asset price per vehicle (INR)</span>
+              <input id="assetPrice" type="number" min="0" step="0.01" placeholder="Ex-showroom / base price" />
+            </label>
+
+            <div class="row">
+              <label>
+                <span>GST (%)</span>
+                <input id="gstPercent" type="number" min="0" max="100" step="0.01" value="28" />
+              </label>
+              <label>
+                <span>TCS (%)</span>
+                <input id="tcsPercent" type="number" min="0" max="100" step="0.01" value="1" />
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                <span>Down payment type</span>
+                <select id="downPaymentType">
+                  <option value="percent" selected>Percent of B</option>
+                  <option value="amount">Amount (INR per vehicle)</option>
+                </select>
+              </label>
+              <label>
+                <span>Down payment value</span>
+                <input id="downPaymentValue" type="number" min="0" step="0.01" value="10" />
+              </label>
+            </div>
+
+            <details class="accordion">
+              <summary>Optional funding components (per vehicle)</summary>
+              <div class="row">
+                <label>
+                  <span>D1: AMC Funding (INR)</span>
+                  <input id="amcFunding" type="number" min="0" step="0.01" value="0" />
+                </label>
+                <label>
+                  <span>D2: CGTMSE (INR)</span>
+                  <input id="cgtmse" type="number" min="0" step="0.01" value="0" />
+                </label>
+              </div>
+              <label>
+                <span>D3: Required Value (INR)</span>
+                <input id="requiredValue" type="number" min="0" step="0.01" value="0" />
+              </label>
+            </details>
+
+            <label>
+              <span>LTV threshold (%)</span>
+              <input id="ltvThreshold" type="number" min="0" max="100" step="0.01" value="85" />
+            </label>
+
+            <div class="buttons">
+              <button id="useExample" type="button">Load example</button>
+              <button id="resetAll" type="button" class="secondary">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2>Results</h2>
+          <div class="results">
+            <div class="kv">
+              <div class="k">B: Base for LTV ("DAN") per vehicle</div>
+              <div class="v" id="bPer">—</div>
+            </div>
+            <div class="kv">
+              <div class="k subk">B total (× vehicles)</div>
+              <div class="v" id="bTotal">—</div>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="kv">
+              <div class="k">GST amount per vehicle</div>
+              <div class="v" id="gstAmountPer">—</div>
+            </div>
+            <div class="kv">
+              <div class="k subk">GST total</div>
+              <div class="v" id="gstAmountTotal">—</div>
+            </div>
+
+            <div class="kv">
+              <div class="k">TCS amount per vehicle</div>
+              <div class="v" id="tcsAmountPer">—</div>
+            </div>
+            <div class="kv">
+              <div class="k subk">TCS total</div>
+              <div class="v" id="tcsAmountTotal">—</div>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="kv">
+              <div class="k">Down payment per vehicle</div>
+              <div class="v" id="downPaymentAmountPer">—</div>
+            </div>
+            <div class="kv">
+              <div class="k subk">Down payment total</div>
+              <div class="v" id="downPaymentAmountTotal">—</div>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="kv">
+              <div class="k">DMx: Max funding per vehicle</div>
+              <div class="v" id="dmxPer">—</div>
+            </div>
+            <div class="kv">
+              <div class="k subk">DMx total</div>
+              <div class="v" id="dmxTotal">—</div>
+            </div>
+
+            <div class="kv">
+              <div class="k">D: Funding required per vehicle</div>
+              <div class="v" id="dPer">—</div>
+            </div>
+            <div class="kv">
+              <div class="k subk">D total</div>
+              <div class="v" id="dTotal">—</div>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="kv">
+              <div class="k">E: LTV (Actual)</div>
+              <div class="v" id="ltvActual">—</div>
+            </div>
+
+            <div class="kv">
+              <div class="k">F: Provisional Credit Grading</div>
+              <div class="v" id="grade">—</div>
+            </div>
+
+            <div class="warning" id="warning" hidden></div>
+
+            <details class="accordion space-top">
+              <summary>Show step-by-step example</summary>
+              <div id="exampleText" class="example"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>All values are indicative for planning. Configure GST/TCS as percentages; amounts scale with number of vehicles.</p>
+    </footer>
+  </main>
+
+  <script src="calculator.js"></script>
+</body>
+</html>
