@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volvo Vehicle Finance Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a4d6d 0%, #2c5f7d 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #003057 0%, #1a4d6d 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #003057;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #003057;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title .code {
+            background: #003057;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group label .info {
+            font-weight: 400;
+            color: #666;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #003057;
+            box-shadow: 0 0 0 3px rgba(0, 48, 87, 0.1);
+        }
+
+        .form-group input[readonly] {
+            background: #e9ecef;
+            color: #495057;
+            cursor: not-allowed;
+        }
+
+        .form-group input.calculated {
+            background: #d4edda;
+            border-color: #28a745;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .input-group input {
+            flex: 1;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .input-group-append {
+            background: #003057;
+            color: white;
+            padding: 12px 16px;
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .calculation-box {
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            border: 2px solid #003057;
+            margin-top: 8px;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+            padding: 8px;
+            background: #f1f3f5;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #003057 0%, #1a4d6d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .highlight-box h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .highlight-box .value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #28a745;
+        }
+
+        .summary-item .label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .summary-item .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #003057;
+        }
+
+        .btn {
+            background: #003057;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #1a4d6d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 48, 87, 0.3);
+        }
+
+        .example-section {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Volvo Vehicle Finance Calculator</h1>
+            <p>Comprehensive CRM Financial Calculation Tool</p>
+        </div>
+
+        <div class="content">
+            <!-- Number of Vehicles -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">BASIC</span>
+                    <span>Basic Information</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Number of Vehicles</label>
+                        <input type="number" id="numVehicles" min="1" value="1" step="1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section A: Asset Detail -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">A</span>
+                    <span>Asset Detail (Per Vehicle)</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Asset Price (Fert) <span class="info">- Base Price per Vehicle</span></label>
+                        <div class="input-group">
+                            <input type="number" id="assetPrice" value="200000" step="1000">
+                            <span class="input-group-append">INR</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>GST <span class="info">- Goods and Services Tax</span></label>
+                        <div class="input-group">
+                            <input type="number" id="gstPercent" value="18" step="0.1" min="0" max="100">
+                            <span class="input-group-append">%</span>
+                        </div>
+                        <div class="calculation-box">
+                            <small>GST Amount (Per Vehicle): ₹</small>
+                            <strong id="gstAmount">36000</strong>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>TCS <span class="info">- Tax Collected at Source</span></label>
+                        <div class="input-group">
+                            <input type="number" id="tcsPercent" value="1" step="0.1" min="0" max="100">
+                            <span class="input-group-append">%</span>
+                        </div>
+                        <div class="calculation-box">
+                            <small>TCS Amount (Per Vehicle): ₹</small>
+                            <strong id="tcsAmount">2000</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section B: Mode Calc -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">B</span>
+                    <span>Mode Calculation (DAN - Dealer Approved Note)</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Total Asset Value (DAN)</label>
+                        <div class="input-group">
+                            <input type="text" id="danValue" readonly class="calculated">
+                            <span class="input-group-append">INR</span>
+                        </div>
+                        <div class="formula">Formula: (Asset Price + GST Amount + TCS Amount) × Number of Vehicles</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section C: Down Payment -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">C</span>
+                    <span>Down Payment (User Input)</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Down Payment Amount</label>
+                        <div class="input-group">
+                            <input type="number" id="downPayment" value="50000" step="1000">
+                            <span class="input-group-append">INR</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Down Payment Percentage</label>
+                        <div class="input-group">
+                            <input type="text" id="downPaymentPercent" readonly class="calculated">
+                            <span class="input-group-append">%</span>
+                        </div>
+                        <div class="formula">Formula: (Down Payment / DAN) × 100</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section D: Funding Requirements -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">D</span>
+                    <span>Funding Requirements</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>D1 - AMC Funding <span class="info">- Asset Management Company</span></label>
+                        <div class="input-group">
+                            <input type="number" id="amcFunding" value="0" step="1000">
+                            <span class="input-group-append">INR</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>D2 - CGTMSE <span class="info">- Credit Guarantee Fund</span></label>
+                        <div class="input-group">
+                            <input type="number" id="cgtmse" value="0" step="1000">
+                            <span class="input-group-append">INR</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>D3 - Required Value <span class="info">- Additional Required Funding</span></label>
+                        <div class="input-group">
+                            <input type="number" id="requiredValue" value="0" step="1000">
+                            <span class="input-group-append">INR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label>LTV Threshold <span class="info">- Maximum LTV allowed (%)</span></label>
+                        <div class="input-group">
+                            <input type="number" id="ltvThreshold" value="80" step="1" min="0" max="100">
+                            <span class="input-group-append">%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>DMx - Maximum Funding</label>
+                        <div class="input-group">
+                            <input type="text" id="maxFunding" readonly class="calculated">
+                            <span class="input-group-append">INR</span>
+                        </div>
+                        <div class="formula">Formula: (LTV Threshold / 100) × DAN</div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h3>D - Total Funding Calculation</h3>
+                    <div class="value">₹ <span id="totalFunding">0</span></div>
+                    <div class="formula" style="color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.1);">
+                        Formula: D1 + D2 + D3 + B - C
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section E: LTV Actual -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">E</span>
+                    <span>LTV (Loan to Value) - Actual</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>LTV (Actual)</label>
+                        <div class="input-group">
+                            <input type="text" id="ltvActual" readonly class="calculated">
+                            <span class="input-group-append">%</span>
+                        </div>
+                        <div class="formula">Formula: (D / B) × 100</div>
+                    </div>
+                    <div class="form-group">
+                        <label>LTV Status</label>
+                        <div class="input-group">
+                            <input type="text" id="ltvStatus" readonly class="calculated">
+                            <span class="input-group-append">📊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section F: Provisional Credit Grading -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">F</span>
+                    <span>Provisional Credit Grading</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Credit Grade</label>
+                        <select id="creditGrade">
+                            <option value="A">A - Excellent</option>
+                            <option value="B">B - Good</option>
+                            <option value="C">C - Fair</option>
+                            <option value="D">D - Poor</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="code">📊</span>
+                    <span>Financial Summary</span>
+                </div>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="label">Number of Vehicles</div>
+                        <div class="value" id="summaryVehicles">1</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Total Asset Value (DAN)</div>
+                        <div class="value">₹ <span id="summaryDAN">0</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Down Payment</div>
+                        <div class="value">₹ <span id="summaryDown">0</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Total Funding Required</div>
+                        <div class="value">₹ <span id="summaryFunding">0</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Actual LTV</div>
+                        <div class="value"><span id="summaryLTV">0</span>%</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Credit Grade</div>
+                        <div class="value" id="summaryGrade">A</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Example Calculation Section -->
+            <div class="section example-section">
+                <div class="section-title">
+                    <span class="code">📖</span>
+                    <span>Example Calculation Walkthrough</span>
+                </div>
+                <div id="exampleCalculation" style="line-height: 1.8; color: #333;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get all input elements
+        const numVehicles = document.getElementById('numVehicles');
+        const assetPrice = document.getElementById('assetPrice');
+        const gstPercent = document.getElementById('gstPercent');
+        const tcsPercent = document.getElementById('tcsPercent');
+        const downPayment = document.getElementById('downPayment');
+        const amcFunding = document.getElementById('amcFunding');
+        const cgtmse = document.getElementById('cgtmse');
+        const requiredValue = document.getElementById('requiredValue');
+        const ltvThreshold = document.getElementById('ltvThreshold');
+        const creditGrade = document.getElementById('creditGrade');
+
+        // Add event listeners to all inputs
+        [numVehicles, assetPrice, gstPercent, tcsPercent, downPayment, amcFunding, cgtmse, requiredValue, ltvThreshold, creditGrade].forEach(input => {
+            input.addEventListener('input', calculateAll);
+        });
+
+        function formatNumber(num) {
+            return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function calculateAll() {
+            const numVehiclesVal = parseFloat(numVehicles.value) || 1;
+            const assetPriceVal = parseFloat(assetPrice.value) || 0;
+            const gstPercentVal = parseFloat(gstPercent.value) || 0;
+            const tcsPercentVal = parseFloat(tcsPercent.value) || 0;
+            const downPaymentVal = parseFloat(downPayment.value) || 0;
+            const amcFundingVal = parseFloat(amcFunding.value) || 0;
+            const cgtmseVal = parseFloat(cgtmse.value) || 0;
+            const requiredValueVal = parseFloat(requiredValue.value) || 0;
+            const ltvThresholdVal = parseFloat(ltvThreshold.value) || 0;
+
+            // Calculate GST and TCS amounts per vehicle
+            const gstAmountPerVehicle = assetPriceVal * (gstPercentVal / 100);
+            const tcsAmountPerVehicle = assetPriceVal * (tcsPercentVal / 100);
+
+            document.getElementById('gstAmount').textContent = formatNumber(gstAmountPerVehicle);
+            document.getElementById('tcsAmount').textContent = formatNumber(tcsAmountPerVehicle);
+
+            // Calculate DAN (B) - Total Asset Value
+            const danPerVehicle = assetPriceVal + gstAmountPerVehicle + tcsAmountPerVehicle;
+            const danTotal = danPerVehicle * numVehiclesVal;
+            document.getElementById('danValue').value = formatNumber(danTotal);
+
+            // Calculate Down Payment Percentage
+            const downPaymentPercent = danTotal > 0 ? (downPaymentVal / danTotal) * 100 : 0;
+            document.getElementById('downPaymentPercent').value = downPaymentPercent.toFixed(2);
+
+            // Calculate Maximum Funding (DMx)
+            const maxFundingVal = (ltvThresholdVal / 100) * danTotal;
+            document.getElementById('maxFunding').value = formatNumber(maxFundingVal);
+
+            // Calculate Total Funding (D)
+            const totalFundingVal = amcFundingVal + cgtmseVal + requiredValueVal + danTotal - downPaymentVal;
+            document.getElementById('totalFunding').textContent = formatNumber(totalFundingVal);
+
+            // Calculate LTV Actual (E)
+            const ltvActualVal = danTotal > 0 ? (totalFundingVal / danTotal) * 100 : 0;
+            document.getElementById('ltvActual').value = ltvActualVal.toFixed(2);
+
+            // Determine LTV Status
+            let ltvStatus = '';
+            if (ltvActualVal <= ltvThresholdVal) {
+                ltvStatus = '✅ Within Threshold';
+                document.getElementById('ltvStatus').style.background = '#d4edda';
+                document.getElementById('ltvStatus').style.borderColor = '#28a745';
+            } else {
+                ltvStatus = '⚠️ Exceeds Threshold';
+                document.getElementById('ltvStatus').style.background = '#f8d7da';
+                document.getElementById('ltvStatus').style.borderColor = '#dc3545';
+            }
+            document.getElementById('ltvStatus').value = ltvStatus;
+
+            // Update Summary
+            document.getElementById('summaryVehicles').textContent = numVehiclesVal;
+            document.getElementById('summaryDAN').textContent = formatNumber(danTotal);
+            document.getElementById('summaryDown').textContent = formatNumber(downPaymentVal);
+            document.getElementById('summaryFunding').textContent = formatNumber(totalFundingVal);
+            document.getElementById('summaryLTV').textContent = ltvActualVal.toFixed(2);
+            document.getElementById('summaryGrade').textContent = creditGrade.value;
+
+            // Generate Example Calculation
+            generateExample(numVehiclesVal, assetPriceVal, gstPercentVal, tcsPercentVal, gstAmountPerVehicle, 
+                           tcsAmountPerVehicle, danPerVehicle, danTotal, downPaymentVal, downPaymentPercent,
+                           amcFundingVal, cgtmseVal, requiredValueVal, ltvThresholdVal, maxFundingVal,
+                           totalFundingVal, ltvActualVal);
+        }
+
+        function generateExample(numVehicles, assetPrice, gstPercent, tcsPercent, gstAmount, tcsAmount, 
+                                danPerVehicle, danTotal, downPayment, downPaymentPercent, amcFunding, 
+                                cgtmse, requiredValue, ltvThreshold, maxFunding, totalFunding, ltvActual) {
+            const example = `
+                <h3 style="margin-bottom: 15px;">📋 Complete Calculation Example</h3>
+                
+                <strong>Step 1: Asset Pricing (Per Vehicle)</strong><br>
+                • Base Asset Price: ₹${formatNumber(assetPrice)}<br>
+                • GST (${gstPercent}%): ₹${formatNumber(assetPrice)} × ${gstPercent}% = ₹${formatNumber(gstAmount)}<br>
+                • TCS (${tcsPercent}%): ₹${formatNumber(assetPrice)} × ${tcsPercent}% = ₹${formatNumber(tcsAmount)}<br>
+                • <strong>Total Per Vehicle: ₹${formatNumber(danPerVehicle)}</strong><br><br>
+                
+                <strong>Step 2: Total Asset Value (DAN - B)</strong><br>
+                • Number of Vehicles: ${numVehicles}<br>
+                • Total Asset Value (DAN): ₹${formatNumber(danPerVehicle)} × ${numVehicles} = <strong>₹${formatNumber(danTotal)}</strong><br><br>
+                
+                <strong>Step 3: Down Payment (C)</strong><br>
+                • Down Payment Amount: ₹${formatNumber(downPayment)}<br>
+                • Down Payment %: (₹${formatNumber(downPayment)} ÷ ₹${formatNumber(danTotal)}) × 100 = <strong>${downPaymentPercent.toFixed(2)}%</strong><br><br>
+                
+                <strong>Step 4: Funding Requirements (D)</strong><br>
+                • D1 (AMC Funding): ₹${formatNumber(amcFunding)}<br>
+                • D2 (CGTMSE): ₹${formatNumber(cgtmse)}<br>
+                • D3 (Required Value): ₹${formatNumber(requiredValue)}<br>
+                • B (DAN Total): ₹${formatNumber(danTotal)}<br>
+                • C (Down Payment): -₹${formatNumber(downPayment)}<br>
+                • <strong>Total Funding (D) = D1 + D2 + D3 + B - C</strong><br>
+                • Total Funding (D) = ₹${formatNumber(amcFunding)} + ₹${formatNumber(cgtmse)} + ₹${formatNumber(requiredValue)} + ₹${formatNumber(danTotal)} - ₹${formatNumber(downPayment)}<br>
+                • <strong>Total Funding (D) = ₹${formatNumber(totalFunding)}</strong><br><br>
+                
+                <strong>Step 5: LTV Analysis (E)</strong><br>
+                • LTV Threshold: ${ltvThreshold}%<br>
+                • Maximum Funding Allowed (DMx): ₹${formatNumber(danTotal)} × ${ltvThreshold}% = ₹${formatNumber(maxFunding)}<br>
+                • Actual LTV (E) = (D ÷ B) × 100<br>
+                • Actual LTV (E) = (₹${formatNumber(totalFunding)} ÷ ₹${formatNumber(danTotal)}) × 100 = <strong>${ltvActual.toFixed(2)}%</strong><br>
+                • Status: ${ltvActual <= ltvThreshold ? '✅ Within threshold' : '⚠️ Exceeds threshold - requires review'}<br><br>
+                
+                <strong>Step 6: Financing Summary</strong><br>
+                • Customer pays down payment: ₹${formatNumber(downPayment)} (${downPaymentPercent.toFixed(2)}%)<br>
+                • Finance amount required: ₹${formatNumber(totalFunding)}<br>
+                • LTV ratio: ${ltvActual.toFixed(2)}% ${ltvActual <= ltvThreshold ? '(Approved)' : '(Review needed)'}<br>
+                • Credit Grade: ${creditGrade.value}
+            `;
+            
+            document.getElementById('exampleCalculation').innerHTML = example;
+        }
+
+        // Initial calculation
+        calculateAll();
+    </script>
+</body>
+</html>
